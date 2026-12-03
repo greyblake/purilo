@@ -1,6 +1,6 @@
 [package]
 name = "purilo"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 authors = ["Serhii Potapov <blake131313@gmail.com>"]
 description = "Frees disk space taken by Rust target/ dirs, node_modules, the kache cache, Claude Code temp files and Nix store garbage"
