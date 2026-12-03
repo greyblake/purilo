@@ -9,6 +9,7 @@ mod claude;
 mod disk_usage;
 mod kache;
 mod keep;
+mod nix;
 mod node_modules;
 mod progress;
 mod projects;
@@ -47,6 +48,7 @@ fn main() {
         kache::clean,
         claude::clean,
         node_modules::clean,
+        nix::clean,
     ] {
         if interrupted() {
             stopped_early = true;

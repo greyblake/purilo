@@ -3,7 +3,7 @@ name = "purilo"
 version = "0.2.0"
 edition = "2024"
 authors = ["Serhii Potapov <blake131313@gmail.com>"]
-description = "Frees disk space taken by Rust target/ dirs, node_modules, the kache cache and Claude Code temp files"
+description = "Frees disk space taken by Rust target/ dirs, node_modules, the kache cache, Claude Code temp files and Nix store garbage"
 keywords = ["cli", "cleanup", "disk-space", "cargo", "node-modules"]
 license = "MIT"
 repository = "https://github.com/greyblake/purilo"
@@ -18,7 +18,7 @@ categories = ["command-line-utilities", "development-tools", "development-tools:
 console = "0.16.6"
 ctrlc = { version = "3.5.2", features = ["termination"] }
 indicatif = "0.18.6"
-rustix = { version = "1.1.5", features = ["fs"] }
+rustix = { version = "1.1.5", features = ["fs", "process"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 
