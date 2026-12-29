@@ -3,36 +3,25 @@
 
 use std::path::PathBuf;
 
+use crate::cache_dir;
 use crate::disk_usage::{self, DiskUsage};
-use crate::keep::INTERRUPTED;
+use crate::non_empty_env;
 use crate::progress::Progress;
-use crate::report::{Item, Section, display_path};
-use crate::{interrupted, non_empty_env};
+use crate::report::Section;
 
 const TITLE: &str = "kache cache";
 
 pub fn clean(usage: &mut DiskUsage, progress: &Progress) -> Section {
-    let mut section = Section::new(TITLE);
     let Some(kache_dir) = kache_dir() else {
-        return section;
+        return Section::new(TITLE);
     };
-    if !kache_dir.exists() {
-        return section;
-    }
-
-    let label = display_path(&kache_dir);
-    progress.set(TITLE, &label);
-    let before = usage.measure(&kache_dir);
-    if interrupted() {
-        section
-            .items
-            .push(Item::kept(label, INTERRUPTED, before.total()));
-        section.interrupted = true;
-        return section;
-    }
-    let removal = usage.remove(&kache_dir, before, disk_usage::remove_dir_all);
-    section.items.push(Item::removed(label, removal));
-    section
+    cache_dir::clean(
+        TITLE,
+        &kache_dir,
+        usage,
+        progress,
+        disk_usage::remove_dir_all,
+    )
 }
 
 // Resolves the cache directory the same way kache does:

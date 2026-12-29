@@ -1,15 +1,13 @@
 // Runs `cargo clean` in Rust projects under the home directory, by the rules in `projects`.
 
-use std::os::unix::process::ExitStatusExt;
 use std::path::Path;
 use std::process::Command;
 
 use crate::disk_usage::DiskUsage;
-use crate::interrupted;
-use crate::keep::INTERRUPTED;
 use crate::progress::Progress;
 use crate::projects::{self, Kind};
 use crate::report::Section;
+use crate::subprocess;
 
 const TITLE: &str = "Rust projects";
 
@@ -26,18 +24,11 @@ pub fn clean(usage: &mut DiskUsage, progress: &Progress) -> Section {
 }
 
 fn cargo_clean(rust_project_path: &Path) -> Result<(), String> {
-    let output = Command::new("cargo")
+    let mut command = Command::new("cargo");
+    command
         .args(["clean", "--color", "never"])
-        .current_dir(rust_project_path)
-        .output()
-        .map_err(|err| format!("cannot run cargo: {err}"))?;
-    match output.status.signal() {
-        _ if output.status.success() => Ok(()),
-        // A Ctrl-C in the terminal reaches cargo too.
-        _ if interrupted() => Err(INTERRUPTED.to_string()),
-        Some(signal) => Err(format!("cargo was killed by signal {signal}")),
-        None => Err(failure_reason(&String::from_utf8_lossy(&output.stderr))),
-    }
+        .current_dir(rust_project_path);
+    subprocess::output(command, failure_reason).map(drop)
 }
 
 // The first `error: ` line; the last line can be a source snippet or a cause without the path.

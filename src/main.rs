@@ -4,16 +4,20 @@ use std::process;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
+mod cache_dir;
 mod cargo_projects;
 mod claude;
 mod disk_usage;
+mod docker;
 mod kache;
 mod keep;
 mod nix;
 mod node_modules;
+mod npm;
 mod progress;
 mod projects;
 mod report;
+mod subprocess;
 
 use disk_usage::DiskUsage;
 use progress::Progress;
@@ -48,6 +52,8 @@ fn main() {
         kache::clean,
         claude::clean,
         node_modules::clean,
+        npm::clean,
+        docker::clean,
         nix::clean,
     ] {
         if interrupted() {
